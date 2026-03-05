@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secretária Financeira — Recapitulação</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --bg2: #ede8dc;
+    --ink: #1a1a14;
+    --ink2: #3d3d30;
+    --muted: #8a8a72;
+    --green: #1a6b3a;
+    --green-light: #e8f5ee;
+    --orange: #c45c00;
+    --orange-light: #fef0e4;
+    --purple: #4a3080;
+    --purple-light: #eeebf8;
+    --red: #a02020;
+    --red-light: #faeaea;
+    --border: #d4cebb;
+    --whats: #25d366;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Paper texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 64px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .masthead {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px;
+  }
+
+  .masthead-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .masthead h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(42px, 6vw, 72px);
+    line-height: 1;
+    letter-spacing: -1px;
+    color: var(--ink);
+  }
+
+  .masthead h1 em {
+    font-style: italic;
+    color: var(--green);
+  }
+
+  .whatsapp-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--whats);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-bottom: 8px;
+  }
+
+  .whatsapp-badge svg {
+    width: 18px;
+    height: 18px;
+    fill: white;
+  }
+
+  .stack-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* INTRO */
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+
+  .intro-box {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 28px 32px;
+    border-radius: 4px;
+  }
+
+  .intro-box h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 12px;
+    color: white;
+  }
+
+  .intro-box p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.65);
+  }
+
+  .intro-box.light {
+    background: var(--bg2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+
+  .intro-box.light h2 { color: var(--ink); }
+  .intro-box.light p { color: var(--muted); }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 48px;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 24px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--ink);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .phase-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+
+  /* ABILITY GRID */
+  .ability-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .ability {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    position: relative;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+
+  .ability:hover {
+    box-shadow: 3px 3px 0 var(--border);
+    transform: translate(-1px, -1px);
+  }
+
+  .ability-emoji {
+    font-size: 24px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .ability-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+
+  .ability-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .ability-example {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10.5px;
+    line-height: 1.6;
+    border-left: 2px solid currentColor;
+  }
+
+  /* Color variants */
+  .green { border-top: 3px solid var(--green); }
+  .green .ability-example { background: var(--green-light); color: var(--green); border-color: var(--green); }
+
+  .orange { border-top: 3px solid var(--orange); }
+  .orange .ability-example { background: var(--orange-light); color: var(--orange); border-color: var(--orange); }
+
+  .purple { border-top: 3px solid var(--purple); }
+  .purple .ability-example { background: var(--purple-light); color: var(--purple); border-color: var(--purple); }
+
+  .red { border-top: 3px solid var(--red); }
+  .red .ability-example { background: var(--red-light); color: var(--red); border-color: var(--red); }
+
+  /* OUTPUTS SECTION */
+  .outputs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .output-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .output-header {
+    padding: 14px 18px;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .output-body {
+    padding: 14px 18px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    background: white;
+  }
+
+  .output-body strong {
+    display: block;
+    color: var(--ink2);
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .pdf-h { background: #fef0e4; color: var(--orange); }
+  .img-h { background: var(--green-light); color: var(--green); }
+  .txt-h { background: #e8f0fe; color: #1a4080; }
+
+  /* STACK */
+  .stack-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .stack-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--ink2);
+  }
+
+  /* FLOW */
+  .flow-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .flow-step {
+    flex: 1;
+    padding: 20px 18px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .flow-step:last-child { border-right: none; }
+
+  .flow-step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .flow-step-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .flow-step-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .flow-arrow-overlay {
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--muted);
+    z-index: 2;
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-left {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--ink);
+  }
+
+  .footer-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 2;
+  }
+
+  @media (max-width: 700px) {
+    .ability-grid, .outputs-grid { grid-template-columns: 1fr 1fr; }
+    .intro { grid-template-columns: 1fr; }
+    .masthead { grid-template-columns: 1fr; }
+    .flow-row { flex-direction: column; }
+    .flow-step { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <div>
+      <div class="masthead-label">// recapitulação completa do sistema</div>
+      <h1>Secretária<br><em>Financeira</em></h1>
+    </div>
+    <div style="text-align:right">
+      <div class="whatsapp-badge">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.533 5.859L.057 23.486a.5.5 0 00.614.614l5.637-1.476A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.808 9.808 0 01-5.032-1.384l-.36-.214-3.733.977.998-3.62-.235-.374A9.817 9.817 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
+        Roda no WhatsApp
+      </div>
+      <div class="stack-badge">
+        Python · Evolution API<br>
+        Hetzner VPS · AntiGravity
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro">
+    <div class="intro-box">
+      <h2>O que é</h2>
+      <p>Um assistente financeiro completo que opera 100% pelo WhatsApp. O empresário manda mensagem como faz com qualquer pessoa — e recebe controle total do seu negócio sem aprender nenhuma ferramenta nova.</p>
+    </div>
+    <div class="intro-box light">
+      <h2>O que substitui</h2>
+      <p>Planilha Excel esquecida, caderninho de anotações, guardanapo com conta. O banco de dados do bot <strong>é</strong> a planilha — só que automática, sempre atualizada e acessível de qualquer lugar.</p>
+    </div>
+  </div>
+
+  <!-- FLUXO -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">00</span>
+      <span class="section-title">Como funciona</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-step">
+        <div class="flow-step-num">01</div>
+        <div class="flow-step-title">Empresário manda mensagem</div>
+        <div class="flow-step-desc">Texto, áudio ou foto. No WhatsApp que já usa todo dia.</div>
+        <div class="flow-arrow-overlay">→</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">02</div>
+        <div class="flow-step-title">Bot interpreta</div>
+        <div class="flow-step-desc">IA entende a intenção — lançar, consultar, gerar relatório.</div>
+        <div class="flow-arrow-overlay">→</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">03</div>
+        <div class="flow-step-title">Executa a ação</div>
+        <div class="flow-step-desc">Salva no banco, calcula, categoriza automaticamente.</div>
+        <div class="flow-arrow-overlay">→</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">04</div>
+        <div class="flow-step-title">Responde com dado</div>
+        <div class="flow-step-desc">Texto, PDF ou imagem — direto no WhatsApp.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIER 1 -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">01</span>
+      <span class="section-title">Núcleo — Indispensável</span>
+      <div class="section-line"></div>
+      <span class="phase-tag" style="background:var(--green-light);color:var(--green)">Fase 1</span>
+    </div>
+    <div class="ability-grid">
+      <div class="ability green">
+        <span class="ability-emoji">💰</span>
+        <div class="ability-name">Registrar Receita</div>
+        <div class="ability-desc">Uma mensagem já basta. Valor, data e categoria capturados automaticamente.</div>
+        <div class="ability-example">"recebi 800 do João hoje"<br>✅ Receita R$800 salva</div>
+      </div>
+      <div class="ability green">
+        <span class="ability-emoji">📤</span>
+        <div class="ability-name">Registrar Despesa</div>
+        <div class="ability-desc">Fixa ou variável. Categoria sugerida por IA com base na descrição.</div>
+        <div class="ability-example">"gastei 120 de gasolina"<br>✅ Despesa categorizada</div>
+      </div>
+      <div class="ability green">
+        <span class="ability-emoji">💳</span>
+        <div class="ability-name">Saldo Atual</div>
+        <div class="ability-desc">Responde "quanto tenho?" na hora. Com alertas se caixa estiver baixo.</div>
+        <div class="ability-example">"quanto tenho hoje?"<br>💰 Saldo: R$ 4.320</div>
+      </div>
+      <div class="ability green">
+        <span class="ability-emoji">📊</span>
+        <div class="ability-name">Lucro do Mês</div>
+        <div class="ability-desc">Receita menos despesa com margem %. Comparação com mês anterior automática.</div>
+        <div class="ability-example">"como foi o mês?"<br>💚 Lucro: R$6.200 (38%)</div>
+      </div>
+      <div class="ability green">
+        <span class="ability-emoji">🗂️</span>
+        <div class="ability-name">Categorização Automática</div>
+        <div class="ability-desc">IA categoriza por contexto. Aprende com as correções do usuário.</div>
+        <div class="ability-example">"aluguel do galpão"<br>📁 Custo Fixo → Aluguel</div>
+      </div>
+      <div class="ability green">
+        <span class="ability-emoji">📅</span>
+        <div class="ability-name">Resumo por Período</div>
+        <div class="ability-desc">Semana, mês ou ano. Totais, margem e comparativo em segundos.</div>
+        <div class="ability-example">"resumo dessa semana"<br>📈 Receita · Despesa · Lucro</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIER 2 -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">02</span>
+      <span class="section-title">Essencial — Versão 1</span>
+      <div class="section-line"></div>
+      <span class="phase-tag" style="background:var(--purple-light);color:var(--purple)">Fase 1</span>
+    </div>
+    <div class="ability-grid">
+      <div class="ability purple">
+        <span class="ability-emoji">🔍</span>
+        <div class="ability-name">Consulta por Categoria</div>
+        <div class="ability-desc">Filtrar qualquer dado por categoria, período ou cliente via conversa.</div>
+        <div class="ability-example">"quanto gastei com fornecedor?"<br>📦 Fornecedores: R$3.400</div>
+      </div>
+      <div class="ability purple">
+        <span class="ability-emoji">📈</span>
+        <div class="ability-name">Fluxo de Caixa</div>
+        <div class="ability-desc">Projeção dos próximos 30 dias com base nos recorrentes cadastrados.</div>
+        <div class="ability-example">"como tá o caixa?"<br>📅 Previsão próx. 30 dias</div>
+      </div>
+      <div class="ability purple">
+        <span class="ability-emoji">🏆</span>
+        <div class="ability-name">Top Clientes / Categorias</div>
+        <div class="ability-desc">Quem gera mais receita. Onde vai mais dinheiro. Ranking automático.</div>
+        <div class="ability-example">"meus melhores clientes"<br>🥇 João · Maria · Carlos</div>
+      </div>
+      <div class="ability purple">
+        <span class="ability-emoji">🔔</span>
+        <div class="ability-name">Alertas Proativos</div>
+        <div class="ability-desc">Avisa quando saldo cai, meta não é atingida ou despesa passa do limite.</div>
+        <div class="ability-example">⚠️ Saldo abaixo de R$1.000<br>Atenção ao caixa hoje</div>
+      </div>
+      <div class="ability purple">
+        <span class="ability-emoji">🗓️</span>
+        <div class="ability-name">Despesas Recorrentes</div>
+        <div class="ability-desc">Cadastrar uma vez. Bot lança automaticamente todo mês e avisa antes de vencer.</div>
+        <div class="ability-example">"aluguel 2.500 todo dia 5"<br>✅ Recorrente cadastrado</div>
+      </div>
+      <div class="ability purple">
+        <span class="ability-emoji">✏️</span>
+        <div class="ability-name">Editar Lançamento</div>
+        <div class="ability-desc">Corrigir valor, categoria ou data de qualquer registro via conversa.</div>
+        <div class="ability-example">"corrigi aquela entrada pra 950"<br>✅ Atualizado</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIER 3 -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">03</span>
+      <span class="section-title">Features — Versão 2</span>
+      <div class="section-line"></div>
+      <span class="phase-tag" style="background:var(--orange-light);color:var(--orange)">Fase 2</span>
+    </div>
+    <div class="ability-grid">
+      <div class="ability orange">
+        <span class="ability-emoji">📄</span>
+        <div class="ability-name">Gerador de Orçamentos</div>
+        <div class="ability-desc">Montar proposta com produtos da base, calcular margem e gerar PDF para o cliente.</div>
+        <div class="ability-example">"orçamento para Maria: grama + instalação"<br>📎 Proposta.pdf enviado</div>
+      </div>
+      <div class="ability orange">
+        <span class="ability-emoji">💡</span>
+        <div class="ability-name">Insight Semanal</div>
+        <div class="ability-desc">Todo segunda: resumo do que aconteceu, o que mudou e uma recomendação prática.</div>
+        <div class="ability-example">📊 Semana encerrada<br>Receita +12% · Atenção às despesas</div>
+      </div>
+      <div class="ability orange">
+        <span class="ability-emoji">🎯</span>
+        <div class="ability-name">Metas Financeiras</div>
+        <div class="ability-desc">Definir meta de receita ou lucro. Acompanhar progresso e alertar desvios.</div>
+        <div class="ability-example">"meta 20k este mês"<br>🎯 72% atingido · 8 dias restantes</div>
+      </div>
+      <div class="ability orange">
+        <span class="ability-emoji">👥</span>
+        <div class="ability-name">Histórico de Clientes</div>
+        <div class="ability-desc">Total comprado, última compra, ticket médio e status de pagamento por cliente.</div>
+        <div class="ability-example">"histórico do João"<br>📋 R$14.200 · 8 projetos</div>
+      </div>
+      <div class="ability orange">
+        <span class="ability-emoji"></span>
+        <div class="ability-name">Base de Produtos</div>
+        <div class="ability-desc">Tabela com custo, margem e preço final. Alimenta orçamentos automaticamente.</div>
+        <div class="ability-example">"grama sintética: custo 8, margem 40%"<br>💲 Preço: R$13,33/m²</div>
+      </div>
+      <div class="ability orange">
+        <span class="ability-emoji">📤</span>
+        <div class="ability-name">Exportar Relatório</div>
+        <div class="ability-desc">PDF ou imagem do período completo. Para o contador ou para uma reunião.</div>
+        <div class="ability-example">"relatório de março"<br>📎 Relatório_Março.pdf</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIER 4 -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">04</span>
+      <span class="section-title">Avançado — Versão 3+</span>
+      <div class="section-line"></div>
+      <span class="phase-tag" style="background:var(--red-light);color:var(--red)">Fase 3</span>
+    </div>
+    <div class="ability-grid">
+      <div class="ability red">
+        <span class="ability-emoji">🤖</span>
+        <div class="ability-name">Lançamento por Foto / NF</div>
+        <div class="ability-desc">Foto da nota fiscal ou cupom. Bot lê com OCR e lança automaticamente.</div>
+        <div class="ability-example">[foto da nota]<br>✅ R$347 · Fornecedor registrado</div>
+      </div>
+      <div class="ability red">
+        <span class="ability-emoji">🏦</span>
+        <div class="ability-name">Conciliação Bancária</div>
+        <div class="ability-desc">Importar extrato e cruzar com lançamentos. Identificar divergências automaticamente.</div>
+        <div class="ability-example">"extrato do banco"<br>⚠️ 2 lançamentos sem match</div>
+      </div>
+      <div class="ability red">
+        <span class="ability-emoji">📡</span>
+        <div class="ability-name">Integração iFood / Apps</div>
+        <div class="ability-desc">Puxar vendas automaticamente das plataformas. Zero lançamento manual.</div>
+        <div class="ability-example">🟠 iFood: 47 pedidos · R$2.840<br>Registrado automaticamente</div>
+      </div>
+      <div class="ability red">
+        <span class="ability-emoji">🧾</span>
+        <div class="ability-name">DRE Simplificado</div>
+        <div class="ability-desc">Receita bruta, impostos, custos e lucro líquido. Pronto para o contador.</div>
+        <div class="ability-example">"DRE de março"<br>📎 DRE_Março.pdf</div>
+      </div>
+      <div class="ability red">
+        <span class="ability-emoji">👷</span>
+        <div class="ability-name">Folha de Funcionários</div>
+        <div class="ability-desc">Salários, adiantamentos e horas extras. Despesa lançada automaticamente na folha.</div>
+        <div class="ability-example">"adiantamento R$400 para o Pedro"<br>✅ Registrado na folha</div>
+      </div>
+      <div class="ability red">
+        <span class="ability-emoji">🔮</span>
+        <div class="ability-name">Previsão com IA</div>
+        <div class="ability-desc">Prever receita e despesa do próximo mês. Alertar riscos antes de acontecerem.</div>
+        <div class="ability-example">"previsão de abril"<br>📈 Estimativa: R$19.200</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTPUTS -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">05</span>
+      <span class="section-title">O que o bot entrega</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="outputs-grid">
+      <div class="output-card">
+        <div class="output-header pdf-h">📄 PDF</div>
+        <div class="output-body">
+          <strong>Gerado com WeasyPrint / ReportLab</strong>
+          Relatório mensal, orçamento para cliente, DRE, extrato para contador. Enviado direto no chat.
+        </div>
+      </div>
+      <div class="output-card">
+        <div class="output-header img-h">🖼️ Imagem</div>
+        <div class="output-body">
+          <strong>Gerado com Matplotlib / Plotly</strong>
+          Gráficos de receita, despesa e lucro. Resposta visual rápida sem precisar abrir arquivo.
+        </div>
+      </div>
+      <div class="output-card">
+        <div class="output-header txt-h">💬 Texto</div>
+        <div class="output-body">
+          <strong>Resposta conversacional</strong>
+          Saldo, confirmações, alertas, insights e resumos rápidos. A forma mais usada no dia a dia.
+        </div>
+      </div>
+    </div>
+    <div class="stack-row">
+      <span class="stack-chip">Python</span>
+      <span class="stack-chip">Evolution API</span>
+      <span class="stack-chip">Hetzner VPS</span>
+      <span class="stack-chip">AntiGravity</span>
+      <span class="stack-chip">WeasyPrint / ReportLab</span>
+      <span class="stack-chip">Matplotlib / Plotly</span>
+      <span class="stack-chip">PostgreSQL / SQLite</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">Secretária <em style="font-family:'DM Serif Display',serif;font-style:italic;color:var(--green)">Financeira</em></div>
+    <div class="footer-right">
+      24 habilidades mapeadas<br>
+      4 fases de implementação<br>
+      1 número de WhatsApp
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
